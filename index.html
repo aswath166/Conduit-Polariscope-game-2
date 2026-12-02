@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conduit Polariscope — Substation Relay Action-Puzzle</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>CONDUIT POLARISCOPE</h1>
+        <span class="badge">2D ACTION-PUZZLE</span>
+      </div>
+      <div class="top-actions">
+        <button id="btnLevel1" class="btn btn-sm" title="Jump to Level 1">LVL 1</button>
+        <button id="btnLevel2" class="btn btn-sm" title="Jump to Level 2">LVL 2</button>
+        <button id="btnRestart" class="btn btn-sm" title="Restart Level (R)">↻ Restart (R)</button>
+        <button id="btnMute" class="btn btn-sm" title="Toggle Sound (M)">🔊 Audio</button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <canvas id="gameCanvas" width="1120" height="640"></canvas>
+    </main>
+
+    <footer class="controls-bar">
+      <div class="ctrl-item"><kbd>Drag Dial</kbd> / <kbd>Scroll</kbd> / <kbd>Q</kbd><kbd>E</kbd> Rotate Cross-Filter</div>
+      <div class="ctrl-item"><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd> Nudge Token</div>
+      <div class="ctrl-item"><kbd>Space</kbd> Magnetic Brake</div>
+      <div class="ctrl-item"><kbd>1</kbd><kbd>2</kbd> / <kbd>Tab</kbd> / <kbd>Click</kbd> Switch Lane (Lvl 2)</div>
+      <div class="ctrl-item"><kbd>R</kbd> Instant Restart</div>
+    </footer>
+  </div>
+
+  <script src="src/audio.js"></script>
+  <script src="src/levels.js"></script>
+  <script src="src/renderer.js"></script>
+  <script src="src/game.js"></script>
+</body>
+</html>
