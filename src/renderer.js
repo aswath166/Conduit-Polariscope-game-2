@@ -453,3 +453,281 @@
       ctx.lineTo(rIn, 0);
       ctx.moveTo(0, -rIn);
       ctx.lineTo(0, rIn);
+      ctx.stroke();
+
+      // Primary axis pointer
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(rIn + 4, 0);
+      ctx.strokeStyle = locked ? '#34d399' : '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Handle knob
+      ctx.beginPath();
+      ctx.arc(rIn, 0, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fill();
+
+      ctx.restore();
+
+      // Center core
+      ctx.beginPath();
+      ctx.arc(0, 0, 6, 0, Math.PI * 2);
+      ctx.fillStyle = locked ? '#34d399' : '#38bdf8';
+      ctx.fill();
+
+      // Label & angle readout
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '700 11px "JetBrains Mono", Consolas, monospace';
+      ctx.textAlign = 'center';
+      const dispDeg = Math.round(((p.angle % 180) + 180) % 180);
+      ctx.fillText(`${p.label} · ${dispDeg}°`, 0, -p.radius - 16);
+
+      ctx.restore();
+    }
+
+    _drawToken(ctx, state, token) {
+      const skin = state.skin || (CP.SKINS && CP.SKINS[0]);
+      const isSelected = token.laneIndex === state.selectedLaneIndex;
+      ctx.save();
+      ctx.translate(token.x, token.y);
+
+      // Magnetic brake field
+      if (token.anchorActive) {
+        ctx.beginPath();
+        ctx.arc(0, 0, token.radius + 9, 0, Math.PI * 2);
+        ctx.strokeStyle = skin ? skin.accent : '#fbbf24';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([4, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Active lane selection indicator above token
+      if (isSelected && !token.docked) {
+        ctx.beginPath();
+        ctx.moveTo(-6, -token.radius - 13);
+        ctx.lineTo(6, -token.radius - 13);
+        ctx.lineTo(0, -token.radius - 6);
+        ctx.closePath();
+        ctx.fillStyle = skin ? skin.primary : '#38bdf8';
+        ctx.fill();
+      }
+
+      // Outer shell
+      ctx.beginPath();
+      ctx.arc(0, 0, token.radius, 0, Math.PI * 2);
+      ctx.fillStyle = token.docked ? (skin ? skin.secondary : '#10b981') : (skin ? skin.tokenShell : '#0f172a');
+      ctx.fill();
+      ctx.strokeStyle = token.docked
+        ? '#a7f3d0'
+        : isSelected
+          ? (skin ? skin.primary : '#38bdf8')
+          : (skin ? skin.tokenRing : '#94a3b8');
+      ctx.lineWidth = 2.5;
+      ctx.shadowColor = token.docked ? (skin ? skin.secondary : '#34d399') : (skin ? skin.primary : '#38bdf8');
+      ctx.shadowBlur = token.docked ? 16 : 8;
+      ctx.stroke();
+
+      // Inner plasma core
+      ctx.beginPath();
+      ctx.arc(0, 0, token.radius * 0.48, 0, Math.PI * 2);
+      ctx.fillStyle = token.docked ? '#ecfdf5' : (skin ? skin.tokenCore : '#38bdf8');
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    _drawWindEffect(ctx, state) {
+      if (state.windState === 'IDLE' || state.windState === 'STANDBY') return;
+      ctx.save();
+
+      if (state.windState === 'WARN') {
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+        ctx.fillRect(0, 64, this.w, this.h - 64);
+      } else if (state.windState === 'BLOW') {
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.28)';
+        ctx.lineWidth = 2;
+        for (const streak of state.windStreaks) {
+          ctx.beginPath();
+          ctx.moveTo(streak.x, streak.y);
+          ctx.lineTo(streak.x + streak.len, streak.y);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    _drawParticles(ctx, state) {
+      ctx.save();
+      for (const pt of state.particles) {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    _drawHUD(ctx, state) {
+      ctx.save();
+      // Top HUD bar
+      ctx.fillStyle = 'rgba(10, 16, 29, 0.88)';
+      ctx.fillRect(0, 0, this.w, 60);
+      ctx.strokeStyle = '#1e2d47';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, 60);
+      ctx.lineTo(this.w, 60);
+      ctx.stroke();
+
+      // Level Title
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 14px "JetBrains Mono", Consolas, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(state.level.name, 20, 25);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '500 11px Inter, sans-serif';
+      ctx.fillText(state.level.subtitle, 20, 44);
+
+      // Status Pills on right
+      let rx = this.w - 20;
+
+      // Timer pill (if timed)
+      if (state.level.timeLimit > 0) {
+        const rem = Math.max(0, Math.ceil(state.timeRemaining));
+        const urgent = rem <= 15;
+        rx = this._drawPill(
+          ctx,
+          rx,
+          16,
+          `TIME ${rem}s`,
+          urgent ? '#fb7185' : '#e2e8f0',
+          urgent ? 'rgba(251,113,133,0.18)' : 'rgba(30,41,59,0.8)'
+        );
+      }
+
+      // Surge Pill
+      const sMap = {
+        STANDBY: { txt: 'SURGE: STANDBY', col: '#94a3b8', bg: 'rgba(30,41,59,0.75)' },
+        IDLE: { txt: `SURGE IN ${Math.max(0, state.surgeTimer).toFixed(1)}s`, col: '#38bdf8', bg: 'rgba(56,189,248,0.12)' },
+        WARN: { txt: '⚡ SURGE CHARGING!', col: '#fbbf24', bg: 'rgba(251,191,36,0.18)' },
+        ACTIVE: { txt: '⚡ VOLTAGE ARC!', col: '#fb7185', bg: 'rgba(251,113,133,0.22)' }
+      };
+      const sp = sMap[state.surgeState];
+      rx = this._drawPill(ctx, rx, 16, sp.txt, sp.col, sp.bg);
+
+      // Wind Pill
+      const wMap = {
+        STANDBY: { txt: 'WIND: CALM', col: '#94a3b8', bg: 'rgba(30,41,59,0.75)' },
+        IDLE: { txt: `GUST IN ${Math.max(0, state.windTimer).toFixed(1)}s`, col: '#7dd3fc', bg: 'rgba(56,189,248,0.12)' },
+        WARN: { txt: '⇠ GUST WARNING!', col: '#fbbf24', bg: 'rgba(251,191,36,0.18)' },
+        BLOW: { txt: '⇠ WIND GUSTING!', col: '#38bdf8', bg: 'rgba(56,189,248,0.24)' }
+      };
+      const wp = wMap[state.windState];
+      rx = this._drawPill(ctx, rx, 16, wp.txt, wp.col, wp.bg);
+
+      // Docked count
+      const dockedCount = state.tokens.filter((t) => t.docked).length;
+      this._drawPill(
+        ctx,
+        rx,
+        16,
+        `DOCKED ${dockedCount}/${state.tokens.length}`,
+        dockedCount === state.tokens.length ? '#34d399' : '#e2e8f0',
+        'rgba(30,41,59,0.8)'
+      );
+
+      // Tutorial Banner in Level 1
+      if (state.level.tutorialMode && state.status === 'PLAYING') {
+        const msg = !state.tutorialAlignedOnce
+          ? 'STEP 1: Rotate the Polariscope (Drag dial / Scroll / Q-E) to highlight bridge stress lines before surges begin.'
+          : 'STEP 2: Stress lines locked! Nudge token (A / D or →) to the DOCK. Hold SPACE to brake against wind gusts & wait out voltage arcs.';
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        drawRoundedRect(ctx, 180, this.h - 46, this.w - 360, 30, 8);
+        ctx.fill();
+        ctx.strokeStyle = !state.tutorialAlignedOnce ? '#38bdf8' : '#34d399';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '600 12px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(msg, this.w / 2, this.h - 27);
+      }
+
+      ctx.restore();
+    }
+
+    _drawPill(ctx, rightX, y, text, color, bg) {
+      ctx.font = '700 11px "JetBrains Mono", Consolas, monospace';
+      const tw = ctx.measureText(text).width;
+      const pw = tw + 18;
+      const x = rightX - pw;
+      drawRoundedRect(ctx, x, y, pw, 26, 6);
+      ctx.fillStyle = bg;
+      ctx.fill();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = color;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, x + pw / 2, y + 17);
+      return x - 10;
+    }
+
+    _drawEndOverlay(ctx, state) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(5, 9, 17, 0.78)';
+      ctx.fillRect(0, 0, this.w, this.h);
+
+      const bw = 480;
+      const bh = 230;
+      const bx = (this.w - bw) / 2;
+      const by = (this.h - bh) / 2;
+
+      drawRoundedRect(ctx, bx, by, bw, bh, 14);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      const isWin = state.status === 'WIN';
+      ctx.strokeStyle = isWin ? '#34d399' : '#fb7185';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = isWin ? '#34d399' : '#fb7185';
+      ctx.font = '800 26px "JetBrains Mono", Consolas, monospace';
+      ctx.fillText(
+        isWin
+          ? state.levelIndex < CP.LEVELS.length - 1
+            ? `BAY 0${state.levelIndex + 1} CLEARED`
+            : 'ALL 5 BAYS SECURED!'
+          : 'RELAY FAILURE',
+        this.w / 2,
+        by + 58
+      );
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '500 14px Inter, sans-serif';
+      ctx.fillText(state.endReason || '', this.w / 2, by + 98);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 12px "JetBrains Mono", Consolas, monospace';
+      const nextNum = state.levelIndex + 2;
+      const actionHint = isWin
+        ? state.levelIndex < CP.LEVELS.length - 1
+          ? `Press [ENTER] for Level ${nextNum}   ·   [R] Replay   ·   [H] Home`
+          : 'Press [ENTER] to Replay from Level 1   ·   [H] Home'
+        : 'Press [R] or [ENTER] for Instant Restart   ·   [H] Home';
+      ctx.fillText(actionHint, this.w / 2, by + 165);
+
+      ctx.restore();
+    }
+  }
+
+  CP.Renderer = Renderer;
+})(window);
