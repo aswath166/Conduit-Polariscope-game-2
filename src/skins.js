@@ -54,3 +54,39 @@
     },
     {
       id: 'crimson_volt',
+      name: 'Crimson Volt',
+      description: 'Overclocked trench prototype',
+      primary: '#fb7185',
+      secondary: '#38bdf8',
+      accent: '#fbbf24',
+      danger: '#f97316',
+      tokenShell: '#230d14',
+      tokenCore: '#fda4af',
+      tokenRing: '#fecdd3',
+      bgTop: '#14060a',
+      bgMid: '#1f0b12',
+      bgBot: '#0c0306',
+      gridColor: 'rgba(251, 113, 133, 0.05)'
+    },
+    {
+      id: 'arctic_mint',
+      name: 'Arctic Mint',
+      description: 'Cryo-cooled superconducting relay',
+      primary: '#2dd4bf',
+      secondary: '#a3e635',
+      accent: '#bae6fd',
+      danger: '#f43f5e',
+      tokenShell: '#071b1a',
+      tokenCore: '#5eead4',
+      tokenRing: '#ccfbf1',
+      bgTop: '#041212',
+      bgMid: '#071d1e',
+      bgBot: '#030a0b',
+      gridColor: 'rgba(45, 212, 191, 0.05)'
+    }
+  ];
+
+  CP.getSkinById = function (id) {
+    return CP.SKINS.find((s) => s.id === id) || CP.SKINS[0];
+  };
+})(window);
