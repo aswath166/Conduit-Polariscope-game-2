@@ -102,3 +102,86 @@ html, body {
   background: #1e2f4d;
   border-color: var(--cyan);
   color: #ffffff;
+}
+
+.btn.active {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.stage-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 1120px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#gameCanvas {
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  aspect-ratio: 1120 / 640;
+  background: #080d17;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 30px rgba(56, 189, 248, 0.08);
+  cursor: crosshair;
+  display: block;
+}
+
+/* Home Overlay */
+.home-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 10, 18, 0.86);
+  backdrop-filter: blur(8px);
+  border-radius: 12px;
+  padding: 18px;
+  z-index: 10;
+}
+
+.home-overlay.hidden {
+  display: none;
+}
+
+.home-card {
+  width: 100%;
+  max-width: 920px;
+  max-height: 100%;
+  background: rgba(13, 21, 36, 0.96);
+  border: 1px solid #263959;
+  border-radius: 14px;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  overflow-y: auto;
+}
+
+.home-header {
+  text-align: center;
+}
+
+.home-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--cyan);
+  margin-bottom: 4px;
+}
+
+.home-header h2 {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #f8fafc;
+}
