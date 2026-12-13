@@ -24,3 +24,30 @@
     <main class="stage-wrap">
       <canvas id="gameCanvas" width="1120" height="640"></canvas>
 
+      <!-- HOME PAGE OVERLAY -->
+      <div id="homeOverlay" class="home-overlay">
+        <div class="home-card">
+          <div class="home-header">
+            <div class="home-eyebrow">SUBSTATION RELAY ACTION-PUZZLE</div>
+            <h2>CONDUIT POLARISCOPE</h2>
+            <p class="home-desc">
+              Rotate cross-filters over plasma-conduit polariscopes to lock stress lines in transparent bridges while guiding lightweight tokens past wind gusts and arcing voltage surges.
+            </p>
+          </div>
+
+          <nav class="home-tabs" role="tablist">
+            <button class="tab-btn active" data-tab="levels">⚡ Levels (5)</button>
+            <button class="tab-btn" data-tab="tutorial">📖 Tutorial</button>
+            <button class="tab-btn" data-tab="skins">🎨 Skins (5)</button>
+          </nav>
+
+          <div class="home-body">
+            <!-- LEVELS TAB -->
+            <section id="tab-levels" class="tab-panel active">
+              <div id="levelGrid" class="level-grid"></div>
+            </section>
+
+            <!-- TUTORIAL TAB -->
+            <section id="tab-tutorial" class="tab-panel">
+              <div class="tutorial-wrap">
+                <img src="assets/tutorial.jpg" alt="Conduit Polariscope Tutorial Diagram" class="tutorial-img" />
