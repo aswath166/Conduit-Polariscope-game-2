@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conduit Polariscope — Substation Relay Action-Puzzle</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-dot" id="brandDot"></span>
+        <h1>CONDUIT POLARISCOPE</h1>
+        <span class="badge">2D ACTION-PUZZLE</span>
+      </div>
+      <div class="top-actions">
+        <button id="btnHome" class="btn btn-sm active" title="Home Menu">⌂ Home</button>
+        <button id="btnRestart" class="btn btn-sm" title="Restart Level (R)">↻ Restart (R)</button>
+        <button id="btnMute" class="btn btn-sm" title="Toggle Sound (M)">🔊 Audio</button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <canvas id="gameCanvas" width="1120" height="640"></canvas>
+
